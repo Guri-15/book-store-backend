@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - Bookstore</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Arial', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+        .icon { font-size: 4rem; margin-bottom: 1rem; }
+        .verified { color: #28a745; }
+        .pending { color: #ffc107; }
+        h1 { color: #333; margin-bottom: 1rem; }
+        p { color: #666; margin-bottom: 2rem; line-height: 1.6; }
+        .btn { display: inline-block; padding: 0.75rem 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 5px; transition: transform 0.2s; }
+        .btn:hover { transform: translateY(-2px); }
+        .status-box { padding: 1rem; border-radius: 5px; margin-bottom: 2rem; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="content">
+            <div class="icon pending">📧</div>
+            <h1>Check Your Email</h1>
+            <div class="status-box warning">
+                <p><strong>Verification Required</strong></p>
+                <p>We've sent a verification link to your email address. Please check your inbox and click the link to verify your account.</p>
+            </div>
+            <p>Didn't receive the email? Check your spam folder or contact support.</p>
+            <a href="login.html" class="btn">Back to Login</a>
+        </div>
+    </div>
+
+    <script>
+        // Check if there's a token in the URL (for direct verification links)
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        
+        if (token) {
+            verifyEmail(token);
+        }
+        
+        async function verifyEmail(token) {
+            try {
+                const response = await fetch(`/api/auth/verify-email/${token}`);
+                const result = await response.json();
+                
+                const content = document.getElementById('content');
+                
+                if (result.success) {
+                    content.innerHTML = `
+                        <div class="icon verified">✅</div>
+                        <h1>Email Verified!</h1>
+                        <div class="status-box success">
+                            <p><strong>Success!</strong></p>
+                            <p>Your email has been successfully verified. You can now access all features of your account.</p>
+                        </div>
+                        <a href="login.html" class="btn">Continue to Login</a>
+                    `;
+                } else {
+                    content.innerHTML = `
+                        <div class="icon">❌</div>
+                        <h1>Verification Failed</h1>
+                        <div class="status-box warning">
+                            <p><strong>Error</strong></p>
+                            <p>${result.message}</p>
+                        </div>
+                        <a href="register.html" class="btn">Try Again</a>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('content').innerHTML = `
+                    <div class="icon">❌</div>
+                    <h1>Verification Failed</h1>
+                    <div class="status-box warning">
+                        <p><strong>Error</strong></p>
+                        <p>Something went wrong. Please try again.</p>
+                    </div>
+                    <a href="register.html" class="btn">Try Again</a>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
